@@ -6,6 +6,7 @@ const fs = require('fs/promises');
 //!Multer
 const multer = require('multer'); //?npm install multer
 const path = require('path');
+const { request } = require('http');
 
 const storage = multer.diskStorage({
     destination: (request, file, callback) => {
@@ -30,6 +31,17 @@ const readjsonfile = async(filePath)=>{
 
 }
 
+const writejsonfile = async(filePath, content)=>{
+    try{
+        const jsondata = JSON.stringify(content, null, 2)
+        await fs.writeFile(filePath, jsondata, "utf8")
+        return "Sikeresen letrehozva"
+    }
+    catch(error){
+        throw new Error("Hiba")
+    }
+}
+
 //!Endpoints:
 //?GET /api/test
 router.get('/test', (request, response) => {
@@ -52,6 +64,25 @@ router.get('/kerdesek', async (request, response) => {
         });
     }
 });
+
+router.post('/file', async(request, response)=>{
+
+    try{
+        const  data = { "name": "Anna", "age": 23 }
+        
+        const message = await writejsonfile('datas.json', data)
+        response.status(200).json({
+            message:message
+        })
+        
+    }
+    catch(error){
+        response.status(500).json({
+            message:"hibas"
+        })
+    }
+
+})
 
 
 
